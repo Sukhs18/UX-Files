@@ -199,6 +199,8 @@
     <string name="file_job_copy_error_message_format">There was an error copying the file into “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Error while extracting “%1$s”</string>
     <string name="file_job_extract_error_message_format">There was an error extracting the file into “%1$s”.\n%2$s</string>
+    <string name="file_job_extract_insufficient_space_title">Insufficient storage space</string>
+    <string name="file_job_extract_insufficient_space_message">Free at least %1$s on your storage to extract files. Required: %2$s available, %3$s free.</string>
     <string name="file_job_move_error_title_format">Error while moving “%1$s”</string>
     <string name="file_job_move_error_message_format">There was an error moving the file into “%1$s”.\n%2$s</string>
     <string name="file_job_delete_error_title">Error while deleting</string>
@@ -324,6 +326,7 @@
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Open with</string>
     <string name="file_item_action_extract">Extract</string>
+    <string name="file_item_action_extract_delete">Extract (delete as it goes)</string>
     <string name="file_item_action_archive">Compress</string>
     <string name="file_item_action_copy_path" translatable="false">@string/file_list_action_copy_path</string>
     <string name="file_item_action_add_bookmark" translatable="false">@string/file_list_action_add_bookmark</string>

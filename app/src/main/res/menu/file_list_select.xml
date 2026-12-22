@@ -41,6 +41,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_extract_delete"
+        android:orderInCategory="101"
+        android:title="@string/file_list_select_action_extract_delete"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_archive"
         android:orderInCategory="100"
         android:title="@string/file_list_select_action_archive"

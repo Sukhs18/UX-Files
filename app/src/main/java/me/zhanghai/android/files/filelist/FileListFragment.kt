@@ -936,7 +936,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 true
             }
             R.id.action_extract -> {
-                extractFiles(viewModel.selectedFiles)
+                extractFiles(viewModel.selectedFiles, false)
+                true
+            }
+            R.id.action_extract_delete -> {
+                extractFiles(viewModel.selectedFiles, true)
                 true
             }
             R.id.action_archive -> {
@@ -992,12 +996,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectFiles(files, false)
     }
 
-    private fun extractFiles(files: FileItemSet) {
+    private fun extractFiles(files: FileItemSet, deleteAsItGoes: Boolean) {
         val targetDirectory = viewModel.currentPath
         val archiveFiles = files.map { it.path }.filter { isArchivePath(it) }
         if (archiveFiles.isNotEmpty()) {
             val password = // TODO: prompt for password if needed
-            FileJobService.extract(archiveFiles, targetDirectory, emptyList(), requireContext())
+            FileJobService.extract(archiveFiles, targetDirectory, emptyList(), requireContext(), deleteAsItGoes)
         } else {
             copyFiles(files.mapTo(fileItemSetOf()) { it.createDummyArchiveRoot() })
         }

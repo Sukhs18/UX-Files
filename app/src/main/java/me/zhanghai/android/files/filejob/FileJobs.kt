@@ -2337,23 +2337,42 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
 class ExtractFileJob(
     private val sources: List<Path>,
     private val targetDirectory: Path,
-    private val passwords: List<String>
+    private val passwords: List<String>,
+    private val deleteAsItGoes: Boolean = false
 ) : FileJob() {
+    private companion object {
+        const val MIN_FREE_STORAGE_BYTES = 2L * 1024 * 1024 * 1024 // 2 GB
+    }
+
     @Throws(IOException::class)
     override fun run() {
+        // Check for at least 2 GB free storage
+        val storage = targetDirectory.fileSystem.getTotalSpace()
+        val freeSpace = targetDirectory.fileSystem.getFreeSpace()
+        if (freeSpace < MIN_FREE_STORAGE_BYTES) {
+            throw IOException(
+                getString(
+                    R.string.file_job_extract_insufficient_space_title,
+                    MIN_FREE_STORAGE_BYTES.asFileSize().formatHumanReadable(service),
+                    service.getString(R.string.size_in_bytes_format, MIN_FREE_STORAGE_BYTES.toInt())
+                )
+            )
+        }
+
         val scanInfo = scan(sources, R.plurals.file_job_extract_scan_notification_title_format)
         for (source in sources) {
-            extractArchive(source, targetDirectory, passwords, scanInfo)
+            extractArchivePartByPart(source, targetDirectory, passwords, scanInfo, deleteAsItGoes)
             throwIfInterrupted()
         }
     }
 
     @Throws(IOException::class)
-    private fun extractArchive(
+    private fun extractArchivePartByPart(
         archiveFile: Path,
         targetDirectory: Path,
         passwords: List<String>,
-        scanInfo: ScanInfo
+        scanInfo: ScanInfo,
+        deleteAsItGoes: Boolean
     ) {
         val channel = archiveFile.newByteChannel(
             StandardOpenOption.READ,
@@ -2362,28 +2381,34 @@ class ExtractFileJob(
         channel.use { channel ->
             val archive = ReadArchive(channel, passwords)
             try {
-                buildList {
-                    while (true) {
-                        val entry = archive.readEntry() ?: break
-                        if (entry == null) {
-                            break
-                        }
-                        val entryName = entry.name
-                        if (entryName.isEmpty()) {
-                            continue
-                        }
-                        val targetPath = targetDirectory.resolve(entryName)
-                        if (entry.isDirectory) {
-                            targetPath.toFile().mkdirs()
-                        } else {
-                            targetPath.parent?.toFile()?.mkdirs()
-                            val inputStream = archive.newDataInputStream()
-                            inputStream.use { input ->
-                                targetPath.toFile().outputStream().use { output ->
-                                    input.copyTo(output)
-                                }
+                while (true) {
+                    val entry = archive.readEntry() ?: break
+                    if (entry == null) {
+                        break
+                    }
+                    val entryName = entry.name
+                    if (entryName.isEmpty()) {
+                        continue
+                    }
+                    val targetPath = targetDirectory.resolve(entryName)
+                    if (entry.isDirectory) {
+                        targetPath.toFile().mkdirs()
+                    } else {
+                        targetPath.parent?.toFile()?.mkdirs()
+                        val inputStream = archive.newDataInputStream()
+                        inputStream.use { input ->
+                            targetPath.toFile().outputStream().use { output ->
+                                input.copyTo(output)
                             }
                         }
+                    }
+                    // Check for pause/resume support - check interrupted status
+                    throwIfInterrupted()
+                    // Update scan info for each extracted entry
+                    scanInfo.incrementFileCount()
+                    // If deleteAsItGoes, delete the extracted entry to free space
+                    if (deleteAsItGoes) {
+                        targetPath.toFile().delete()
                     }
                 }
             } finally {

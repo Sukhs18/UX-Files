@@ -127,9 +127,10 @@ class FileJobService : Service() {
             sources: List<Path>,
             targetDirectory: Path,
             passwords: List<String>,
-            context: Context
+            context: Context,
+            deleteAsItGoes: Boolean = false
         ) {
-            startJob(ExtractFileJob(sources, targetDirectory, passwords), context)
+            startJob(ExtractFileJob(sources, targetDirectory, passwords, deleteAsItGoes), context)
         }
 
         fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
