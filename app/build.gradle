@@ -25,10 +25,10 @@ apply plugin: 'com.google.firebase.crashlytics'
 
 android {
     namespace 'me.zhanghai.android.files'
-    buildToolsVersion = '37.0.0'
-    compileSdk = 37
-    compileSdkMinor = 2
-    ndkVersion '30.0.16248370'
+    buildToolsVersion = '35.0.0'
+    compileSdk = 36
+    compileSdkMinor = 0
+    ndkVersion '25.1.1939374'
     defaultConfig {
         applicationId 'me.zhanghai.android.files'
         minSdk 23
@@ -58,8 +58,8 @@ android {
     }
     compileOptions {
         coreLibraryDesugaringEnabled true
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     externalNativeBuild {
         cmake {

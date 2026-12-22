@@ -35,6 +35,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
+import me.zhanghai.android.libarchive.ReadArchive
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.compat.mainExecutorCompat
@@ -2331,4 +2332,63 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
     val max = size.toInt()
     val progress = transferredSize.toInt()
     postNotification(title, text, null, null, max, progress, false, true)
+}
+
+class ExtractFileJob(
+    private val sources: List<Path>,
+    private val targetDirectory: Path,
+    private val passwords: List<String>
+) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val scanInfo = scan(sources, R.plurals.file_job_extract_scan_notification_title_format)
+        for (source in sources) {
+            extractArchive(source, targetDirectory, passwords, scanInfo)
+            throwIfInterrupted()
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun extractArchive(
+        archiveFile: Path,
+        targetDirectory: Path,
+        passwords: List<String>,
+        scanInfo: ScanInfo
+    ) {
+        val channel = archiveFile.newByteChannel(
+            StandardOpenOption.READ,
+            StandardOpenOption.SEQUENTIAL
+        )
+        channel.use { channel ->
+            val archive = ReadArchive(channel, passwords)
+            try {
+                buildList {
+                    while (true) {
+                        val entry = archive.readEntry() ?: break
+                        if (entry == null) {
+                            break
+                        }
+                        val entryName = entry.name
+                        if (entryName.isEmpty()) {
+                            continue
+                        }
+                        val targetPath = targetDirectory.resolve(entryName)
+                        if (entry.isDirectory) {
+                            targetPath.toFile().mkdirs()
+                        } else {
+                            targetPath.parent?.toFile()?.mkdirs()
+                            val inputStream = archive.newDataInputStream()
+                            inputStream.use { input ->
+                                targetPath.toFile().outputStream().use { output ->
+                                    input.copyTo(output)
+                                }
+                            }
+                        }
+                    }
+                }
+            } finally {
+                archive.close()
+            }
+        }
+    }
 }

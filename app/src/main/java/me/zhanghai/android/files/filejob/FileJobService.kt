@@ -123,6 +123,15 @@ class FileJobService : Service() {
             startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
         }
 
+        fun extract(
+            sources: List<Path>,
+            targetDirectory: Path,
+            passwords: List<String>,
+            context: Context
+        ) {
+            startJob(ExtractFileJob(sources, targetDirectory, passwords), context)
+        }
+
         fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
             startJob(CopyFileJob(sources, targetDirectory), context)
         }

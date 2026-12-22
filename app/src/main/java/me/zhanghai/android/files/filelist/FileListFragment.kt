@@ -993,7 +993,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun extractFiles(files: FileItemSet) {
-        copyFiles(files.mapTo(fileItemSetOf()) { it.createDummyArchiveRoot() })
+        val targetDirectory = viewModel.currentPath
+        val archiveFiles = files.map { it.path }.filter { isArchivePath(it) }
+        if (archiveFiles.isNotEmpty()) {
+            val password = // TODO: prompt for password if needed
+            FileJobService.extract(archiveFiles, targetDirectory, emptyList(), requireContext())
+        } else {
+            copyFiles(files.mapTo(fileItemSetOf()) { it.createDummyArchiveRoot() })
+        }
         viewModel.selectFiles(files, false)
     }
 
