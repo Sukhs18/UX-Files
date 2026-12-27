@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build 64-bit Debug APK
 
 on:
   push:
@@ -22,11 +22,19 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
+      - name: Install Required NDK (27.0.12077973)
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973"
+
+      - name: Build 64-bit Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Rename APK
+        run: |
+          mkdir -p output-apk
+          cp app/build/outputs/apk/debug/*arm64-v8a*.apk output-apk/YourName-arm64.apk
+
+      - name: Upload 64-bit APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: YourName-64bit-APK
+          path: output-apk/YourName-arm64.apk
