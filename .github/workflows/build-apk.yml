@@ -19,11 +19,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;27.0.12077973'
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Install Required NDK (27.0.12077973)
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973"
 
       - name: Build 64-bit Debug APK
         run: ./gradlew assembleDebug
@@ -31,10 +33,10 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p output-apk
-          cp app/build/outputs/apk/debug/*arm64-v8a*.apk output-apk/YourName-arm64.apk
+          cp app/build/outputs/apk/debug/*arm64-v8a*.apk output-apk/UX-Files-arm64.apk
 
       - name: Upload 64-bit APK
         uses: actions/upload-artifact@v4
         with:
-          name: YourName-64bit-APK
-          path: output-apk/YourName-arm64.apk
+          name: UX-Files-64bit-APK
+          path: output-apk/UX-Files-arm64.apk
